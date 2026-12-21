@@ -38,6 +38,7 @@
                     <canvas id="gacha-title-bat" width="500" height="200"></canvas>
                 </div>
                 <h1>ガチャポン虚無戦士 <span class="sub-h">デジタル化と五大装置カプセル戦記</span></h1>
+                <div class="hero-banner-wrap"><img src="./hero_banner.jpg" alt="ガチャポン虚無戦士 看板イラスト" class="hero-banner-img"></div>
                 <div class="gacha-mutter"><strong>徹夜ハムスター司令：</strong>「回し車から降りたら戦略マップでカプセル生産やらされてるハム…敵に重なったら即ビーム決闘ハム…」</div>
                 <div class="gacha-cmd-win">
                     <button type="button" id="btn-start" class="gacha-cmd primary gacha-pulse" onclick="startApp()">▶ いどう・しゅつげき</button>
@@ -164,6 +165,7 @@
         <section id="screen-clear" class="screen">
             <div class="gacha-box">
                 <h2>🏆 ALL BASES CAPTURED!!</h2>
+                <div class="hero-banner-wrap clear-banner"><img src="./hero_banner.jpg" alt="ガチャポン虚無戦士 デジタル化と五大装置カプセル戦記 クリア記念バナー" class="hero-banner-img"></div>
                 <div class="clear-stats">
                     <div class="c-stat"><span>撃破数</span><strong id="clear-kills">0/3</strong></div>
                     <div class="c-stat"><span>クリア工程</span><strong id="clear-stages">0/4</strong></div>
@@ -179,10 +181,13 @@
         </section>
     </main>
 
+    <script>window.LEGO_ENHANCE_CFG = {"bgmTheme": "hero", "guides": {"stage-1": {"text": "生産＆マップ移動でカプセルを展開！五大装置（入力・出力・記憶・演算・制御）を体感！", "target": "#stage-1 button"}, "stage-2": {"text": "2進数・データ量・ビット計算のカプセル問題に挑戦しよう！", "target": "#stage-2 button"}, "stage-3": {"text": "決闘モードやデータ変換チェックに答えて敵HPを削ろう！", "target": "#stage-3 button"}, "stage-4": {"text": "図解付き6問に挑戦！右下の「🥷 忍術公式」で音・画像データ量も即検算OK！", "target": "#quiz-list"}}};</script>
     <script src="./lego-audio.js"></script>
     <script src="./lego-ui.js"></script>
     <script src="./lego-pixel-world.js"></script>
     <script src="./lego-calc.js"></script>
     <script src="./main.js"></script>
+    <script src="./lego-ninjutsu.js"></script>
+    <script src="./lego-review.js"></script>
 </body>
 </html>
