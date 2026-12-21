@@ -10,6 +10,7 @@ const s3Ok = { 1: false, 2: false, 3: false };
 let kills = 0;
 let activeEnemyIdx = 0;
 let beamFlash = false;
+let showOmatase = false, omataseTimer = null, duelAnimTimer = null;
 
 const ENEMIES = [
     { name: '量子化ザク', sprite: 'tako', hp: 100, killed: false, q: '【2025第1回共テ模試型】3bit量子化の先頭 <code>010 011 010 100</code> を10進値に直すと？', opts: ['2, 3, 2, 4', '2, 3, 2, 5', '3, 2, 4, 2', '1, 2, 1, 3'], ans: 0 },
@@ -155,6 +156,18 @@ function drawStrategyMap(cvId, live) {
             }
         });
     }
+    // 生産完了「オマタセー！」ドット吹き出し
+    if (live && showOmatase) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(10, 62, 108, 28);
+        ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 3;
+        ctx.strokeRect(10, 62, 108, 28);
+        ctx.fillStyle = '#0F172A'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('オマタセー！', 64, 80);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath(); ctx.arc(36, 98, 6, 0, Math.PI * 2); ctx.fill();
+    }
 }
 
 function setS1Msg(t) { const el = document.getElementById('s1-msg'); if (el) el.textContent = t; }
@@ -174,10 +187,14 @@ function gachaEndTurn() {
     let extra = '';
     if (prodQueue > 0) {
         unitsCount += prodQueue; prodQueue = 0;
+        showOmatase = true;
+        clearTimeout(omataseTimer);
+        omataseTimer = setTimeout(() => { showOmatase = false; drawStrategyMap('gacha-map-cv', true); }, 2800);
         extra = ' 🎊 オマタセー！新カプセル完成ハム！';
     }
     sound.playSuccess();
     setS1Msg(`TURN ${turn} 開始！IC +${income} 収入。${extra}`);
+    drawStrategyMap('gacha-map-cv', true);
     updateHud();
 }
 
@@ -214,15 +231,24 @@ function drawBattleCanvas(cvId, enemySprite, beam) {
     const cv = document.getElementById(cvId);
     if (!cv) return;
     const ctx = cv.getContext('2d');
+    const step = typeof beam === 'number' ? beam : (beam ? 1 : 0);
     ctx.fillStyle = '#0B1220'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.fillStyle = '#334155'; ctx.fillRect(0, cv.height - 46, cv.width, 46);
-    if (beam) {
-        ctx.fillStyle = '#FACC15'; ctx.fillRect(120, cv.height - 86, 260, 12);
-        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(120, cv.height - 83, 260, 6);
+    if (step > 0) {
+        const offsets = [0, -10, 0, 10];
+        const oy = offsets[step % offsets.length];
+        ctx.fillStyle = '#FACC15'; ctx.fillRect(126, cv.height - 88 + oy, 240, 12);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(126, cv.height - 85 + oy, 240, 6);
+        // 敵ヒット火花
+        ctx.fillStyle = '#FDE047';
+        ctx.beginPath(); ctx.arc(386, cv.height - 78, 12 + step * 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(386, cv.height - 78, 6 + step * 2, 0, Math.PI * 2); ctx.fill();
     }
     if (window.LegoPixelWorld) {
+        const ex = 360 + (step > 0 ? (step % 2 === 1 ? 8 : -4) : 0);
         window.LegoPixelWorld.drawSprite(ctx, 'ham', 68, cv.height - 110, 4, 0, { mood: 'doya' });
-        window.LegoPixelWorld.drawSprite(ctx, enemySprite, 360, cv.height - 110, 4, 0, { mood: beam ? 'sleep' : 'kyomu' });
+        window.LegoPixelWorld.drawSprite(ctx, enemySprite, ex, cv.height - 110, 4, 0, { mood: step > 0 ? 'sleep' : 'kyomu' });
     }
 }
 
@@ -245,11 +271,22 @@ function renderDuel() {
 function fireBeam(pick, btn) {
     const en = ENEMIES[activeEnemyIdx];
     if (pick === en.ans) {
+        clearInterval(duelAnimTimer);
         beamFlash = true; en.killed = true; kills++; ic += 100;
         sound.playSuccess();
-        drawBattleCanvas('gacha-battle-cv', en.sprite, true);
         updateHud();
-        setTimeout(() => { beamFlash = false; renderDuel(); }, 450);
+        let step = 0;
+        const hpEl = document.getElementById('bat-hp-p2');
+        duelAnimTimer = setInterval(() => {
+            step++;
+            if (hpEl) hpEl.style.width = `${Math.max(0, 100 - Math.round((step / 3) * 100))}%`;
+            drawBattleCanvas('gacha-battle-cv', en.sprite, step);
+            if (sound && sound.playTone) sound.playTone(680 + step * 95, 0.045, 'square', 0.06);
+            if (step >= 3) {
+                clearInterval(duelAnimTimer); duelAnimTimer = null;
+                setTimeout(() => { beamFlash = false; renderDuel(); }, 180);
+            }
+        }, 100);
     } else {
         sound.playAlert();
         btn.classList.add('wrong');
@@ -294,7 +331,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['10進値 2, 3, 2, 5', '10進値 2, 3, 2, 4', '10進値 2, 4, 2, 4', '10進値 3, 2, 4, 2'],
         ans: 1,
-        exp: '010₂=2、011₂=3、010₂=2、100₂=4 なので「2, 3, 2, 4」となります。'
+        exp: '010₂=2、011₂=3、010₂=2、100₂=4 なので「2, 3, 2, 4」となります。',
+        elimReasons: {
+            '10進値 2, 3, 2, 5': '最後の 100 は 4+0+0=4 であり、5（101）ではありません。',
+            '10進値 2, 4, 2, 4': '2番目の 011 は 0+2+1=3 であり、4（100）ではありません。',
+            '10進値 3, 2, 4, 2': '先頭の 010 は 2 であり、3（011）ではありません。'
+        }
     },
     {
         title: 'Q2. 階調数とデータ量の倍率（2024進研模試型）',
@@ -307,7 +349,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['データ量はちょうど4倍になる', 'データ量はちょうど2倍になる', 'データ量はちょうど8倍になる', 'データ量はまったく同じである'],
         ans: 1,
-        exp: 'データ量は「階調数」ではなく「量子化ビット数」に比例するため、4bit ÷ 2bit = 2倍 です！'
+        exp: 'データ量は「階調数」ではなく「量子化ビット数」に比例するため、4bit ÷ 2bit = 2倍 です！',
+        elimReasons: {
+            'データ量はちょうど4倍になる': '階調数の比(16÷4=4)をそのまま掛けてしまう定番の引っかかりです。',
+            'データ量はちょうど8倍になる': 'ビット数(4bitと2bit)の比から8倍は出てきません。',
+            'データ量はまったく同じである': '1画素あたりのビット数が違うため同じ容量にはなりません。'
+        }
     },
     {
         title: 'Q3. 音声ビットレート計算（2025年9月進研模試型）',
@@ -321,7 +368,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['約 705.6 kbps である', '約 1411.2 kbps である', '約 2822.4 kbps である', '約 4410.0 kbps である'],
         ans: 1,
-        exp: '44,100 × 16 × 2 = 1,411,200 bps = 1,411.2 kbps（電卓ボタンで検算OK！）。'
+        exp: '44,100 × 16 × 2 = 1,411,200 bps = 1,411.2 kbps（電卓ボタンで検算OK！）。',
+        elimReasons: {
+            '約 705.6 kbps である': 'それはモノラル(1ch)の計算であり、2chステレオが抜けています。',
+            '約 2822.4 kbps である': 'さらに2倍されており、チャンネル数を掛けすぎています。',
+            '約 4410.0 kbps である': '標本化周波数に100を掛けただけで16bit×2chを反映していません。'
+        }
     },
     {
         title: 'Q4. フルカラーRGBのビット数と表現色数',
@@ -333,7 +385,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['1画素16bitで約6万色', '1画素8bitで256色のみ', '1画素24bitで1677万色', '1画素32bitで65536色'],
         ans: 2,
-        exp: '8 + 8 + 8 = 24bit、色数は 256 × 256 × 256 = 16,777,216色（約1677万色）です。'
+        exp: '8 + 8 + 8 = 24bit、色数は 256 × 256 × 256 = 16,777,216色（約1677万色）です。',
+        elimReasons: {
+            '1画素16bitで約6万色': '図のR・G・Bは3色とも8bitなので、合計は16bitではありません。',
+            '1画素8bitで256色のみ': '1色分の8bitしか足せておらず、RGB3色合計になっていません。',
+            '1画素32bitで65536色': '色数65536は2の16乗であり、32bitの色数とも8+8+8とも違います。'
+        }
     },
     {
         title: 'Q5. コンピュータの五大装置の役割',
@@ -347,7 +404,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['演算装置が命令を解釈して指示', '制御装置が命令を解釈して指示', '入力装置が命令を解釈して指示', '出力装置が命令を解釈して指示'],
         ans: 1,
-        exp: '命令を解釈して各装置へ指示を出すのは「制御装置」、計算や比較を行うのは「演算装置」です。'
+        exp: '命令を解釈して各装置へ指示を出すのは「制御装置」、計算や比較を行うのは「演算装置」です。',
+        elimReasons: {
+            '演算装置が命令を解釈して指示': '演算装置は四則演算や論理比較の実行担当で、指示出し役ではありません。',
+            '入力装置が命令を解釈して指示': 'キーボード等の入力装置はデータを外から取り込むだけの役割です。',
+            '出力装置が命令を解釈して指示': 'ディスプレイ等の出力装置は処理結果を表示するだけの役割です。'
+        }
     },
     {
         title: 'Q6. アナログからデジタルへの変換順序',
@@ -361,7 +423,12 @@ const quizDataRaw = [
         </svg>`,
         opts: ['量子化→標本化→符号化の順', '符号化→量子化→標本化の順', '標本化→量子化→符号化の順', '標本化→符号化→量子化の順'],
         ans: 2,
-        exp: '①標本化（一定時間ごと切り出し）→②量子化（段階値へ丸め）→③符号化（2進数化）の順です。'
+        exp: '①標本化（一定時間ごと切り出し）→②量子化（段階値へ丸め）→③符号化（2進数化）の順です。',
+        elimReasons: {
+            '量子化→標本化→符号化の順': '一定間隔で値を読み取る前に整数へ丸めることはできません。',
+            '符号化→量子化→標本化の順': '0と1にする符号化は最後の工程であり、先頭には来ません。',
+            '標本化→符号化→量子化の順': '丸める工程（量子化）を先に終えないと2進数化できません。'
+        }
     }
 ];
 
@@ -378,6 +445,24 @@ function prepareQuiz() {
         return { ...q, opts: newOpts, ans: slot };
     });
 }
+function runQuizGuide(qi) {
+    const q = quizData[qi];
+    if (!q) return;
+    const wrongs = q.opts.map((_, idx) => idx).filter(idx => idx !== q.ans).slice(0, 2);
+    const lines = wrongs.map(oi => {
+        const row = document.getElementById(`qrow-${qi}-${oi}`);
+        if (row) { row.classList.add('elim'); row.querySelector('.quiz-elim-btn')?.classList.add('active'); }
+        const optText = q.opts[oi];
+        const reason = (q.elimReasons && q.elimReasons[optText]) || '図や定義と矛盾する選択肢です。';
+        return `<div>✂️ <strong>${oi + 1}. ${optText}</strong> を除外：${reason}</div>`;
+    });
+    const box = document.getElementById(`qguide-${qi}`);
+    if (box) {
+        box.innerHTML = '<strong>💡 絞込ガイド（誤答カット＆理由ハム）：</strong>' + lines.join('');
+        box.classList.add('show');
+    }
+    sound.playClick();
+}
 function renderQuiz() {
     const wrap = document.getElementById('quiz-list');
     if (!wrap) return;
@@ -386,6 +471,10 @@ function renderQuiz() {
             <div class="quiz-qtitle">${q.title}</div>
             <div class="quiz-qtext">${q.text}</div>
             <div class="quiz-visual">${q.svg}</div>
+            <div class="quiz-guide-row">
+                <button type="button" class="quiz-guide-btn" data-qi="${qi}" onclick="runQuizGuide(${qi})">💡 絞込ガイド（誤答カット＆理由）</button>
+                <div class="quiz-guide-box" id="qguide-${qi}"></div>
+            </div>
             <div class="quiz-opts">${q.opts.map((opt, oi) => `
                 <div class="quiz-opt-row" id="qrow-${qi}-${oi}">
                     <button type="button" class="opt-btn" onclick="answerQuiz(${qi},${oi},this)">${oi + 1}. ${opt}</button>

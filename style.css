@@ -96,3 +96,7 @@ body {
 .c-stat span { display: block; font-size: 0.72rem; color: #93C5FD; font-weight: 800; }
 .c-stat strong { font-size: 1.25rem; color: #FACC15; font-family: Consolas, monospace; }
 code { background: #1E293B; color: #FDE047; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.88em; }
+.quiz-guide-row { margin-bottom: 7px; }
+.quiz-guide-btn { background: #0C4A6E; color: #FEF08A; border: 1.5px solid #22D3EE; border-radius: 6px; padding: 5px 10px; font-size: 0.76rem; font-weight: 900; cursor: pointer; }
+.quiz-guide-box { display: none; margin-top: 6px; background: #050B18; border-left: 4px solid #22D3EE; border-radius: 4px; padding: 6px 9px; font-size: 0.77rem; line-height: 1.5; color: #E0F2FE; }
+.quiz-guide-box.show { display: block; }
