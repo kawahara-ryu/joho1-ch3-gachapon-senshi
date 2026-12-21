@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ガチャポン虚無戦士 〜デジタル化と五大装置カプセル戦記〜</title>
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="gacha-hud">
+        <div class="gacha-title">CH-3 CAPSULE WARS // ガチャポン虚無戦士</div>
+        <div class="gacha-stats">
+            <span>IC資金 <strong id="gacha-ic">300</strong></span>
+            <span>TURN <strong id="gacha-turn">1</strong></span>
+            <span>撃破 <strong id="gacha-kills">0/3</strong></span>
+            <button type="button" class="gacha-btn" onclick="toraModal.open()">📘 とらのまき</button>
+            <button type="button" id="btn-audio" class="gacha-btn" onclick="toggleAudio()">🔇 OFF</button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <!-- タイトル画面 -->
+        <section id="screen-title" class="screen active">
+            <div class="gacha-box">
+                <div class="gacha-phase-tabs">
+                    <button type="button" class="gacha-ptab active" id="tab-t-map" onclick="toggleTitlePhase('map')">🗺️ 戦略マップ</button>
+                    <button type="button" class="gacha-ptab" id="tab-t-bat" onclick="toggleTitlePhase('battle')">⚡ リアルタイム決闘</button>
+                </div>
+                <div id="t-map-panel"><canvas id="gacha-title-map" width="500" height="250"></canvas></div>
+                <div id="t-bat-panel" style="display:none;">
+                    <div class="hp-row">
+                        <div class="hp-side"><strong>ハム司令機</strong><div class="hp-bar"><div class="hp-fill p1" style="width:92%;"></div></div></div>
+                        <div class="vs-badge">VS</div>
+                        <div class="hp-side"><strong>量子化ザク</strong><div class="hp-bar"><div class="hp-fill p2" style="width:76%;"></div></div></div>
+                    </div>
+                    <canvas id="gacha-title-bat" width="500" height="200"></canvas>
+                </div>
+                <h1>ガチャポン虚無戦士 <span class="sub-h">デジタル化と五大装置カプセル戦記</span></h1>
+                <div class="gacha-mutter"><strong>徹夜ハムスター司令：</strong>「回し車から降りたら戦略マップでカプセル生産やらされてるハム…敵に重なったら即ビーム決闘ハム…」</div>
+                <div class="gacha-cmd-win">
+                    <button type="button" id="btn-start" class="gacha-cmd primary gacha-pulse" onclick="startApp()">▶ いどう・しゅつげき</button>
+                    <button type="button" class="gacha-cmd" onclick="toggleTitlePhase('battle')">⚡ けっとうデモを見る</button>
+                    <button type="button" class="gacha-cmd" onclick="toraModal.open()">📘 とらのまき（図解）</button>
+                    <button type="button" class="gacha-cmd" onclick="startAtStage(4)">📝 きょうつうテスト(6問)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- プレイ画面 -->
+        <section id="screen-play" class="screen">
+            <nav class="st-tabs" aria-label="作戦タブ">
+                <button type="button" class="st-tab active" data-st="1" onclick="switchStage(1)">S1 戦略マップ</button>
+                <button type="button" class="st-tab" data-st="2" onclick="switchStage(2)">S2 決闘アリーナ</button>
+                <button type="button" class="st-tab" data-st="3" onclick="switchStage(3)">S3 五大装置配線</button>
+                <button type="button" class="st-tab" data-st="4" onclick="switchStage(4)">S4 共テ演習(6問)</button>
+            </nav>
+
+            <!-- S1: 戦略マップ＆生産・占領 -->
+            <div id="stage-1" class="stage-pane active">
+                <div class="gacha-box">
+                    <div class="stage-head">
+                        <h2>🗺️ S1：戦略マップ（占領・カプセル生産）</h2>
+                        <span class="st-badge" id="badge-s1">未クリア</span>
+                    </div>
+                    <div class="guide-bar">
+                        <code>いどう・しんぐん</code> で右の都市 <code>CITY</code> 占領＆赤バグ部隊へ突入！迷ったら <strong>「⚡ いま敵とけっとう」</strong> で即バトル開始できます。
+                    </div>
+                    <canvas id="gacha-map-cv" width="500" height="250"></canvas>
+                    <div class="map-status">
+                        <span>味方カプセル機：<strong id="s1-units">1</strong>機</span>
+                        <span>生産待ち：<strong id="s1-prod">0</strong>機</span>
+                        <span>占領都市：<strong id="s1-cities">0</strong>/1</span>
+                    </div>
+                    <div class="gacha-cmd-win">
+                        <button type="button" id="btn-move" class="gacha-cmd primary" onclick="gachaMove()">▶ いどう・しんぐん</button>
+                        <button type="button" id="btn-produce" class="gacha-cmd" onclick="gachaProduce()">🏭 せいさん (IC 150)</button>
+                        <button type="button" id="btn-turn" class="gacha-cmd" onclick="gachaEndTurn()">⏩ ターンしゅうりょう</button>
+                        <button type="button" id="btn-duel-now" class="gacha-cmd accent" onclick="enterNextDuel()">⚡ いま敵とけっとう</button>
+                    </div>
+                    <div class="gacha-mutter mini" id="s1-msg">まずは「🏭 せいさん」か「▶ いどう・しんぐん」を押すハム！</div>
+                </div>
+            </div>
+
+            <!-- S2: リアルタイム決闘アリーナ -->
+            <div id="stage-2" class="stage-pane">
+                <div class="gacha-box">
+                    <div class="stage-head">
+                        <h2>⚡ S2：カプセル決闘アリーナ</h2>
+                        <span class="st-badge" id="badge-s2">撃破 0/3</span>
+                    </div>
+                    <div class="hp-row">
+                        <div class="hp-side"><strong>ハム司令機</strong><div class="hp-bar"><div class="hp-fill p1" id="bat-hp-p1" style="width:100%;"></div></div></div>
+                        <div class="vs-badge">VS</div>
+                        <div class="hp-side"><strong id="bat-enemy-name">量子化バグ機</strong><div class="hp-bar"><div class="hp-fill p2" id="bat-hp-p2" style="width:100%;"></div></div></div>
+                    </div>
+                    <canvas id="gacha-battle-cv" width="500" height="175"></canvas>
+                    <div id="s2-duel-box" class="duel-box"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="gacha-btn" onclick="switchStage(1)">◀ マップへ戻る</button>
+                        <button type="button" class="gacha-btn primary" onclick="switchStage(3)">次へ：S3 五大装置 ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S3: 五大装置配線ラボ -->
+            <div id="stage-3" class="stage-pane">
+                <div class="gacha-box">
+                    <div class="stage-head">
+                        <h2>🧠 S3：コンピュータの五大装置（制御線＆データ線）</h2>
+                        <span class="st-badge" id="badge-s3">未クリア</span>
+                    </div>
+                    <div class="visual-box">
+                        <svg viewBox="0 0 480 150" width="100%" style="max-width:480px;" role="img" aria-label="五大装置ブロック図">
+                            <rect x="14" y="54" width="76" height="44" rx="6" fill="#1E3A5F" stroke="#38BDF8" stroke-width="2"/><text x="52" y="80" fill="#FFF" font-size="11" font-weight="bold" text-anchor="middle">入力装置</text>
+                            <rect x="130" y="14" width="96" height="42" rx="6" fill="#78350F" stroke="#FACC15" stroke-width="2"/><text x="178" y="40" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">制御装置</text>
+                            <rect x="130" y="94" width="96" height="42" rx="6" fill="#4A044E" stroke="#F472B6" stroke-width="2"/><text x="178" y="120" fill="#F9A8D4" font-size="11" font-weight="bold" text-anchor="middle">演算装置</text>
+                            <rect x="266" y="54" width="84" height="44" rx="6" fill="#14532D" stroke="#22C55E" stroke-width="2"/><text x="308" y="80" fill="#86EFAC" font-size="11" font-weight="bold" text-anchor="middle">記憶装置</text>
+                            <rect x="388" y="54" width="76" height="44" rx="6" fill="#1E293B" stroke="#94A3B8" stroke-width="2"/><text x="426" y="80" fill="#E2E8F0" font-size="11" font-weight="bold" text-anchor="middle">出力装置</text>
+                            <!-- データ線(実線) -->
+                            <g stroke="#22D3EE" stroke-width="2.2">
+                                <line x1="90" y1="76" x2="266" y2="76"/>
+                                <line x1="350" y1="76" x2="388" y2="76"/>
+                                <line x1="226" y1="115" x2="266" y2="86"/>
+                            </g>
+                            <!-- 制御線(破線) -->
+                            <g stroke="#FACC15" stroke-width="1.8" stroke-dasharray="4 3">
+                                <line x1="130" y1="35" x2="52" y2="54"/>
+                                <line x1="178" y1="56" x2="178" y2="94"/>
+                                <line x1="226" y1="35" x2="308" y2="54"/>
+                                <line x1="226" y1="28" x2="426" y2="54"/>
+                            </g>
+                            <text x="240" y="146" fill="#CBD5E1" font-size="10" text-anchor="middle">実線＝データの流れ ／ 黄破線＝制御信号の流れ</text>
+                        </svg>
+                    </div>
+                    <div id="s3-tasks" class="s3-tasks"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="gacha-btn" onclick="switchStage(2)">◀ S2 決闘</button>
+                        <button type="button" class="gacha-btn primary" onclick="switchStage(4)">次へ：S4 共テ演習(6問) ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S4: 共通テスト実戦演習 -->
+            <div id="stage-4" class="stage-pane">
+                <div class="gacha-box">
+                    <div class="stage-head">
+                        <h2>📝 S4：共通テスト実戦演習（全6問・図解＆消去法）</h2>
+                        <span class="st-badge" id="badge-s4">0 / 6 問</span>
+                    </div>
+                    <p class="gacha-lead">全問に中立SVG図解を直下配置。怪しい選択肢は右の <code>✂️</code> ボタンで消去法！</p>
+                    <div id="quiz-list"></div>
+                    <div id="quiz-summary" class="gacha-mutter mini" style="margin-top:10px;">全6問に解答すると結果が出るハム！</div>
+                    <div class="stage-footer">
+                        <button type="button" class="gacha-btn" onclick="switchStage(3)">◀ S3 五大装置</button>
+                        <button type="button" id="btn-finish-game" class="gacha-btn primary" onclick="showClear()">🏆 首都制圧＆あいことば</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- クリア画面 -->
+        <section id="screen-clear" class="screen">
+            <div class="gacha-box">
+                <h2>🏆 ALL BASES CAPTURED!!</h2>
+                <div class="clear-stats">
+                    <div class="c-stat"><span>撃破数</span><strong id="clear-kills">0/3</strong></div>
+                    <div class="c-stat"><span>クリア工程</span><strong id="clear-stages">0/4</strong></div>
+                    <div class="c-stat"><span>共テ演習</span><strong id="clear-quiz">0/6</strong></div>
+                </div>
+                <div class="gacha-mutter"><strong>徹夜ハムスター司令：</strong>「デジタル化も五大装置も全部制圧ハム…もう回し車から降りておがくずで14時間爆睡するハム…」</div>
+                <div id="passcode-slot"></div>
+                <div class="gacha-cmd-win" style="margin-top:12px;">
+                    <button type="button" class="gacha-cmd primary" onclick="switchStage(4); showScreen('screen-play');">📝 演習を見直す</button>
+                    <button type="button" class="gacha-cmd" onclick="restartApp()">🔁 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./main.js"></script>
+</body>
+</html>
