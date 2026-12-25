@@ -322,13 +322,17 @@ const quizDataRaw = [
     {
         title: 'Q1. 3bit量子化の符号読取（2025第1回共テ模試型）',
         text: '標本化周波数10Hz・量子化3bitで記録された先頭12bit <code>010 011 010 100</code> を10進値の並びに直したものはどれか。',
-        svg: `<svg viewBox="0 0 380 86" width="100%" style="max-width:380px;" role="img" aria-label="Q1 量子化ビット列">
-          ${[['010','t=0.0'],['011','t=0.1'],['010','t=0.2'],['100','t=0.3']].map(([b, t], i) => `
-            <rect x="${24 + i * 88}" y="16" width="76" height="40" rx="6" fill="#0F172A" stroke="#22D3EE" stroke-width="2"/>
-            <text x="${62 + i * 88}" y="41" fill="#FACC15" font-size="14" font-family="Consolas" font-weight="bold" text-anchor="middle">${b}</text>
-            <text x="${62 + i * 88}" y="72" fill="#93C5FD" font-size="10" text-anchor="middle">${t}秒</text>
-          `).join('')}
-        </svg>`,
+        guideHint: '各ブロックの重みは左から「4・2・1」。特に2番目の「011」と最後の「100」を丁寧に足し算しよう！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表1：先頭12bit（3bit × 4標本）の 10進数変換ワーク表</div>
+        <table class="mock-tbl">
+            <thead><tr><th>時刻</th><th>t = 0.0秒</th><th>t = 0.1秒</th><th>t = 0.2秒</th><th>t = 0.3秒</th></tr></thead>
+            <tbody>
+                <tr><th>3bit符号 (重み 4|2|1)</th><td><code>010</code></td><td><code>011</code></td><td><code>010</code></td><td><code>100</code></td></tr>
+                <tr><th>10進値</th><td class="q-blank" data-reveal="2">［ ？ ］</td><td class="q-blank" data-reveal="3">［ ？ ］</td><td class="q-blank" data-reveal="2">［ ？ ］</td><td class="q-blank" data-reveal="4">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['10進値 2, 3, 2, 5', '10進値 2, 3, 2, 4', '10進値 2, 4, 2, 4', '10進値 3, 2, 4, 2'],
         ans: 1,
         exp: '010₂=2、011₂=3、010₂=2、100₂=4 なので「2, 3, 2, 4」となります。',
@@ -340,13 +344,19 @@ const quizDataRaw = [
     },
     {
         title: 'Q2. 階調数とデータ量の倍率（2024進研模試型）',
+        conceptCard: {"img": "./card_bit_tone.jpg", "title": "🍌 1コマ図解：16階調は4階調の「2倍」のビット数！", "caption": "マスが4倍(4→16)になっても、光る棒(ビット数)は 2bit→4bit の2倍だけでOK！"},
         text: '図のように同じ画素数のグレースケール画像で、<strong>16階調</strong> は <strong>4階調</strong> の何倍のデータ量になるか。',
-        svg: `<svg viewBox="0 0 380 76" width="100%" style="max-width:380px;" role="img" aria-label="Q2 階調比較">
-          <rect x="24" y="18" width="144" height="40" rx="6" fill="#1E293B" stroke="#94A3B8" stroke-width="2"/>
-          <text x="96" y="42" fill="#E2E8F0" font-size="12" font-weight="bold" text-anchor="middle">4階調 = 2² (2bit)</text>
-          <rect x="212" y="18" width="144" height="40" rx="6" fill="#1E3A5F" stroke="#FACC15" stroke-width="2"/>
-          <text x="284" y="42" fill="#FDE047" font-size="12" font-weight="bold" text-anchor="middle">16階調 = 2⁴ (4bit)</text>
-        </svg>`,
+        guideHint: 'ひっかけ注意！データ量は「階調数(16÷4)」ではなく「ビット数(4÷2)」の比で決まるよ！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表2：階調数と 1画素あたりビット数の関係</div>
+        <table class="mock-tbl">
+            <thead><tr><th>表現方式</th><th>階調数 (2ⁿ)</th><th>1画素のビット数</th><th>容量の比</th></tr></thead>
+            <tbody>
+                <tr><td>4階調グレースケール</td><td>4 通り（2²）</td><td><strong>2 bit</strong></td><td>基準 (1倍)</td></tr>
+                <tr><td>16階調グレースケール</td><td>16 通り（2⁴）</td><td><strong>4 bit</strong></td><td class="q-blank" data-reveal="2倍">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['データ量はちょうど4倍になる', 'データ量はちょうど2倍になる', 'データ量はちょうど8倍になる', 'データ量はまったく同じである'],
         ans: 1,
         exp: 'データ量は「階調数」ではなく「量子化ビット数」に比例するため、4bit ÷ 2bit = 2倍 です！',
@@ -359,13 +369,30 @@ const quizDataRaw = [
     {
         title: 'Q3. 音声ビットレート計算（2025年9月進研模試型）',
         text: '図の条件（44,100Hz・16bit・2chステレオ）のビットレート（bps → kbps＝÷1000）はどれか。',
-        svg: `<svg viewBox="0 0 380 72" width="100%" style="max-width:380px;" role="img" aria-label="Q3 音声ビットレート構造">
-          <rect x="16" y="16" width="108" height="40" rx="5" fill="#0E7490"/><text x="70" y="40" fill="#FFF" font-size="11" font-weight="bold" text-anchor="middle">44,100 Hz</text>
-          <text x="134" y="41" fill="#FACC15" font-size="15" text-anchor="middle">×</text>
-          <rect x="148" y="16" width="90" height="40" rx="5" fill="#1D4ED8"/><text x="193" y="40" fill="#FFF" font-size="11" font-weight="bold" text-anchor="middle">16 bit</text>
-          <text x="248" y="41" fill="#FACC15" font-size="15" text-anchor="middle">×</text>
-          <rect x="262" y="16" width="100" height="40" rx="5" fill="#15803D"/><text x="312" y="40" fill="#FFF" font-size="11" font-weight="bold" text-anchor="middle">2 ch</text>
-        </svg>`,
+        guideHint: '今回は Byte ではなく kbps（ビット毎秒）を聞いているよ！44,100 × 16 × 2 ÷ 1,000 を計算しよう（電卓OK）。',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図3：PCM音声ビットレートの掛け算構造（1秒あたり）</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 98" role="img" aria-label="44100Hz×16bit×2chの計算構造">
+                <rect x="0" y="0" width="560" height="98" rx="6" fill="#0B152B"/>
+                <rect x="20" y="18" width="128" height="44" rx="7" fill="#0E7490" stroke="#67E8F9" stroke-width="1.8"/>
+                <text x="84" y="38" fill="#FFF" font-size="13" font-weight="bold" text-anchor="middle">44,100 Hz</text>
+                <text x="84" y="54" fill="#CFFAFE" font-size="9.5" text-anchor="middle">標本化周波数</text>
+                <text x="164" y="45" fill="#FACC15" font-size="20" font-weight="bold" text-anchor="middle">×</text>
+                <rect x="180" y="18" width="104" height="44" rx="7" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1.8"/>
+                <text x="232" y="38" fill="#FFF" font-size="13" font-weight="bold" text-anchor="middle">16 bit</text>
+                <text x="232" y="54" fill="#DBEAFE" font-size="9.5" text-anchor="middle">量子化ビット数</text>
+                <text x="300" y="45" fill="#FACC15" font-size="20" font-weight="bold" text-anchor="middle">×</text>
+                <rect x="316" y="18" width="104" height="44" rx="7" fill="#15803D" stroke="#86EFAC" stroke-width="1.8"/>
+                <text x="368" y="38" fill="#FFF" font-size="13" font-weight="bold" text-anchor="middle">2 ch</text>
+                <text x="368" y="54" fill="#DCFCE7" font-size="9.5" text-anchor="middle">ステレオ</text>
+                <text x="436" y="45" fill="#FACC15" font-size="20" font-weight="bold" text-anchor="middle">＝</text>
+                <rect x="452" y="18" width="90" height="44" rx="7" fill="#78350F" stroke="#FACC15" stroke-width="1.8"/>
+                <text x="497" y="45" fill="#FEF08A" font-size="13" font-weight="bold" text-anchor="middle">［ ？ ］bps</text>
+                <text x="280" y="84" fill="#CBD5E1" font-size="10.5" text-anchor="middle">※ bps（ビット毎秒）なので ÷8 は不要！ ÷1,000 で kbps へ変換</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['約 705.6 kbps である', '約 1411.2 kbps である', '約 2822.4 kbps である', '約 4410.0 kbps である'],
         ans: 1,
         exp: '44,100 × 16 × 2 = 1,411,200 bps = 1,411.2 kbps（電卓ボタンで検算OK！）。',
@@ -378,11 +405,37 @@ const quizDataRaw = [
     {
         title: 'Q4. フルカラーRGBのビット数と表現色数',
         text: '図のようにR・G・Bそれぞれを256階調（8bit）で表すとき、1画素のビット数と色数の組合せはどれか。',
-        svg: `<svg viewBox="0 0 380 72" width="100%" style="max-width:380px;" role="img" aria-label="Q4 RGB8bitずつ">
-          <rect x="34" y="18" width="94" height="36" rx="5" fill="#DC2626"/><text x="81" y="41" fill="#FFF" font-size="12" font-weight="bold" text-anchor="middle">R: 8bit</text>
-          <rect x="143" y="18" width="94" height="36" rx="5" fill="#16A34A"/><text x="190" y="41" fill="#FFF" font-size="12" font-weight="bold" text-anchor="middle">G: 8bit</text>
-          <rect x="252" y="18" width="94" height="36" rx="5" fill="#2563EB"/><text x="299" y="41" fill="#FFF" font-size="12" font-weight="bold" text-anchor="middle">B: 8bit</text>
-        </svg>`,
+        guideHint: 'ビット数は「8 + 8 + 8」、色数は「256 × 256 × 256（＝2²⁴）」！掛け算を間違えないようにしよう。',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図4 ＆ 表4：フルカラーRGB（各256階調・8bit）の構成</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 96" role="img" aria-label="RGB各8bitで1画素を構成する図">
+                <rect x="0" y="0" width="560" height="96" rx="6" fill="#0B152B"/>
+                <rect x="26" y="18" width="118" height="44" rx="7" fill="#DC2626" stroke="#FCA5A5" stroke-width="1.8"/>
+                <text x="85" y="38" fill="#FFF" font-size="13" font-weight="bold" text-anchor="middle">R：8 bit</text>
+                <text x="85" y="54" fill="#FEE2E2" font-size="9.5" text-anchor="middle">256 階調</text>
+                <text x="160" y="45" fill="#FACC15" font-size="18" font-weight="bold" text-anchor="middle">＋</text>
+                <rect x="176" y="18" width="118" height="44" rx="7" fill="#16A34A" stroke="#86EFAC" stroke-width="1.8"/>
+                <text x="235" y="38" fill="#FFF" font-size="13" font-weight="bold" text-anchor="middle">G：8 bit</text>
+                <text x="235" y="54" fill="#DCFCE7" font-size="9.5" text-anchor="middle">256 階調</text>
+                <text x="310" y="45" fill="#FACC15" font-size="18" font-weight="bold" text-anchor="middle">＋</text>
+                <rect x="326" y="18" width="118" height="44" rx="7" fill="#2563EB" stroke="#93C5FD" stroke-width="1.8"/>
+                <text x="385" y="38" fill="#FFF" font-size="13" font-weight="bold" text-anchor="middle">B：8 bit</text>
+                <text x="385" y="54" fill="#DBEAFE" font-size="9.5" text-anchor="middle">256 階調</text>
+                <text x="462" y="45" fill="#FACC15" font-size="16" font-weight="bold" text-anchor="middle">→</text>
+                <rect x="478" y="18" width="60" height="44" rx="7" fill="#78350F" stroke="#FACC15" stroke-width="1.8"/>
+                <text x="508" y="44" fill="#FEF08A" font-size="11.5" font-weight="bold" text-anchor="middle">1画素</text>
+                <text x="280" y="82" fill="#CBD5E1" font-size="10.5" text-anchor="middle">※ 合計ビット数は足し算（8＋8＋8）、表現色数は掛け算（256×256×256）！</text>
+            </svg>
+        </div>
+        <table class="mock-tbl" style="margin-top:6px;">
+            <thead><tr><th>項目</th><th>計算式</th><th>結果</th></tr></thead>
+            <tbody>
+                <tr><td>1画素のビット数</td><td><code>8 + 8 + 8</code></td><td class="q-blank" data-reveal="24 bit">［ ？ ］</td></tr>
+                <tr><td>表現できる色数</td><td><code>256 × 256 × 256</code></td><td class="q-blank" data-reveal="約1677万色">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['1画素16bitで約6万色', '1画素8bitで256色のみ', '1画素24bitで1677万色', '1画素32bitで65536色'],
         ans: 2,
         exp: '8 + 8 + 8 = 24bit、色数は 256 × 256 × 256 = 16,777,216色（約1677万色）です。',
@@ -395,13 +448,30 @@ const quizDataRaw = [
     {
         title: 'Q5. コンピュータの五大装置の役割',
         text: '図のブロック構成において、命令を読み取って他の装置へ指示（制御信号）を出す装置の説明として正しいものはどれか。',
-        svg: `<svg viewBox="0 0 380 68" width="100%" style="max-width:380px;" role="img" aria-label="Q5 五大装置">
-          <rect x="18" y="14" width="66" height="38" rx="5" fill="#1E3A5F"/><text x="51" y="38" fill="#FFF" font-size="11" text-anchor="middle">入力</text>
-          <rect x="94" y="14" width="66" height="38" rx="5" fill="#78350F" stroke="#FACC15"/><text x="127" y="38" fill="#FEF08A" font-size="11" text-anchor="middle">制御</text>
-          <rect x="170" y="14" width="66" height="38" rx="5" fill="#4A044E"/><text x="203" y="38" fill="#F9A8D4" font-size="11" text-anchor="middle">演算</text>
-          <rect x="246" y="14" width="66" height="38" rx="5" fill="#14532D"/><text x="279" y="38" fill="#86EFAC" font-size="11" text-anchor="middle">記憶</text>
-          <rect x="322" y="14" width="44" height="38" rx="5" fill="#334155"/><text x="344" y="38" fill="#E2E8F0" font-size="10" text-anchor="middle">出力</text>
-        </svg>`,
+        guideHint: '計算を実行するのが「演算装置」、全体の命令を解釈して他装置へ指示を出す司令塔が答えだよ！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図5：コンピュータ五大装置と制御・データの流れ</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 128" role="img" aria-label="コンピュータ五大装置のブロック図">
+                <rect x="0" y="0" width="560" height="128" rx="6" fill="#0B152B"/>
+                <rect x="20" y="44" width="94" height="44" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+                <text x="67" y="70" fill="#E0F2FE" font-size="12" font-weight="bold" text-anchor="middle">入力装置</text>
+                <rect x="164" y="14" width="110" height="38" rx="7" fill="#78350F" stroke="#FACC15" stroke-width="2"/>
+                <text x="219" y="37" fill="#FEF08A" font-size="12" font-weight="bold" text-anchor="middle">［ ？ ］装置</text>
+                <rect x="164" y="66" width="110" height="38" rx="7" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.8"/>
+                <text x="219" y="89" fill="#DBEAFE" font-size="12" font-weight="bold" text-anchor="middle">演算装置</text>
+                <rect x="318" y="44" width="100" height="44" rx="7" fill="#312E81" stroke="#A78BFA" stroke-width="1.8"/>
+                <text x="368" y="70" fill="#EDE9FE" font-size="12" font-weight="bold" text-anchor="middle">記憶装置</text>
+                <rect x="448" y="44" width="94" height="44" rx="7" fill="#064E3B" stroke="#34D399" stroke-width="1.8"/>
+                <text x="495" y="70" fill="#DCFCE7" font-size="12" font-weight="bold" text-anchor="middle">出力装置</text>
+                <line x1="114" y1="66" x2="164" y2="85" stroke="#94A3B8" stroke-width="1.8"/>
+                <line x1="274" y1="85" x2="318" y2="66" stroke="#94A3B8" stroke-width="1.8"/>
+                <line x1="418" y1="66" x2="448" y2="66" stroke="#94A3B8" stroke-width="1.8"/>
+                <line x1="219" y1="52" x2="219" y2="66" stroke="#FACC15" stroke-width="2" stroke-dasharray="3 2"/>
+                <text x="280" y="119" fill="#CBD5E1" font-size="10" text-anchor="middle">黄色い破線（命令の解釈と指示信号）を発信する司令塔はどれ？</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['演算装置が命令を解釈して指示', '制御装置が命令を解釈して指示', '入力装置が命令を解釈して指示', '出力装置が命令を解釈して指示'],
         ans: 1,
         exp: '命令を解釈して各装置へ指示を出すのは「制御装置」、計算や比較を行うのは「演算装置」です。',
@@ -414,13 +484,18 @@ const quizDataRaw = [
     {
         title: 'Q6. アナログからデジタルへの変換順序',
         text: '図のように連続的な波を0と1のデータに変換する際の正しい工程順はどれか。',
-        svg: `<svg viewBox="0 0 380 68" width="100%" style="max-width:380px;" role="img" aria-label="Q6 デジタル化手順">
-          <path d="M 20 40 Q 45 10, 70 40 T 120 40" fill="none" stroke="#22D3EE" stroke-width="2.5"/>
-          <text x="148" y="42" fill="#FACC15" font-size="14">→</text>
-          <rect x="170" y="20" width="90" height="30" rx="5" fill="#1E3A5F"/><text x="215" y="39" fill="#FFF" font-size="11" text-anchor="middle">3段階処理</text>
-          <text x="282" y="42" fill="#FACC15" font-size="14">→</text>
-          <text x="330" y="40" fill="#86EFAC" font-size="13" font-family="Consolas" font-weight="bold" text-anchor="middle">010110</text>
-        </svg>`,
+        guideHint: '「時間で切る → 段階値に丸める → 0と1にする」の順番で名称を並べよう！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表6：アナログ波 → デジタルデータ変換の3工程</div>
+        <table class="mock-tbl">
+            <thead><tr><th>工程</th><th>やること</th><th>名称</th></tr></thead>
+            <tbody>
+                <tr><td>① 最初</td><td>一定時間ごとに波の高さを取り出す</td><td class="q-blank" data-reveal="標本化">［ ？ ］</td></tr>
+                <tr><td>② 2番目</td><td>取り出した高さを近い整数値に丸める</td><td class="q-blank" data-reveal="量子化">［ ？ ］</td></tr>
+                <tr><td>③ 最後</td><td>整数値を 0 と 1 の2進数に変換する</td><td class="q-blank" data-reveal="符号化">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['量子化→標本化→符号化の順', '符号化→量子化→標本化の順', '標本化→量子化→符号化の順', '標本化→符号化→量子化の順'],
         ans: 2,
         exp: '①標本化（一定時間ごと切り出し）→②量子化（段階値へ丸め）→③符号化（2進数化）の順です。',
